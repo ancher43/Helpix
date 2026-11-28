@@ -347,10 +347,12 @@ function initInteractiveNavTabs() {
   // Измерение исходных центров и границ вкладок в состоянии покоя
   function updateRestCenters() {
     if (activeHoverTab) return;
+    const prevTransform = nav.style.transform;
+    nav.style.transform = "translateX(0px)";
     const navRect = nav.getBoundingClientRect();
-    nav._restLeft = navRect.left;
-    nav._restRight = navRect.right;
-    nav._restWidth = navRect.width;
+    nav._restLeft = Math.round(navRect.left);
+    nav._restRight = Math.round(navRect.right);
+    nav._restWidth = Math.round(navRect.width);
 
     const tabs = nav.querySelectorAll(".nav-tab");
     tabs.forEach(tab => {
@@ -359,8 +361,12 @@ function initInteractiveNavTabs() {
         return;
       }
       const rect = tab.getBoundingClientRect();
-      tab._restCenter = rect.left + rect.width / 2;
+      tab._restCenter = Math.round(rect.left + rect.width / 2);
     });
+
+    if (prevTransform && activeHoverTab) {
+      nav.style.transform = prevTransform;
+    }
   }
 
   // Расчёт физических границ слева (логотип Helpix) и справа (ФИО пользователя)
@@ -368,7 +374,7 @@ function initInteractiveNavTabs() {
     const logoEl = document.getElementById("headerLogoBrand") || nav.previousElementSibling;
     let minLeft = 16;
     if (logoEl) {
-      minLeft = Math.round(logoEl.getBoundingClientRect().right + 12);
+      minLeft = Math.round(logoEl.getBoundingClientRect().right + 14);
     }
 
     const userBtn = document.getElementById("userProfileHeaderBtn");
@@ -376,7 +382,7 @@ function initInteractiveNavTabs() {
     const userEl = (userBtn && userBtn.offsetParent !== null) ? userBtn : userSection;
     let maxRight = window.innerWidth - 16;
     if (userEl) {
-      maxRight = Math.round(userEl.getBoundingClientRect().left - 12);
+      maxRight = Math.round(userEl.getBoundingClientRect().left - 14);
     }
 
     return { minLeft, maxRight };
@@ -402,7 +408,7 @@ function initInteractiveNavTabs() {
       return;
     }
 
-    // Определяем физические границы экрана
+    // Определяем физические границы экрана (Helpix слева, ФИО профиля справа)
     const { minLeft, maxRight } = getNavBoundaries();
 
     // Ожидаемое расширение вкладки (текст + отступ)
@@ -410,12 +416,22 @@ function initInteractiveNavTabs() {
     const textWidth = label ? label.scrollWidth : 0;
     const targetDeltaW = textWidth + 8;
 
+    // Контроль максимальной доступной ширины коридора
+    const corridorWidth = maxRight - minLeft;
+    const restWidth = (nav._restWidth !== undefined && nav._restWidth > 0) ? nav._restWidth : nav.offsetWidth;
+    const maxAllowedDelta = Math.max(30, corridorWidth - restWidth - 8);
+    const actualDeltaW = Math.min(targetDeltaW, maxAllowedDelta);
+
+    // Задаём динамический предел max-width для вкладки, чтобы не вылезать за коридор
+    const maxAllowedLabelWidth = Math.max(40, actualDeltaW - 8);
+    nav.style.setProperty("--tab-max-w", `${maxAllowedLabelWidth}px`);
+
     const restLeft = (nav._restLeft !== undefined) ? nav._restLeft : nav.getBoundingClientRect().left;
     const restRight = (nav._restRight !== undefined) ? nav._restRight : nav.getBoundingClientRect().right;
 
     // Естественные границы навбара при раскрытии без искусственного сдвига
-    const naturalNavLeft = restLeft - (targetDeltaW / 2);
-    const naturalNavRight = restRight + (targetDeltaW / 2);
+    const naturalNavLeft = restLeft - (actualDeltaW / 2);
+    const naturalNavRight = restRight + (actualDeltaW / 2);
 
     const minAllowedShift = Math.round(minLeft - naturalNavLeft);
     const maxAllowedShift = Math.round(maxRight - naturalNavRight);
@@ -447,7 +463,7 @@ function initInteractiveNavTabs() {
     activeHoverTab = tab;
     tab.classList.add("expanded");
 
-    // 3. Вычисляем точную компенсацию со строгим контролем границ
+    // 3. Вычисляем точную компенсацию со строгим упором в границы
     const restCenter = tab._restCenter || currentCenter;
     const rawShift = Math.round(currentCenter - restCenter);
     const safeShift = clampShift(rawShift);
