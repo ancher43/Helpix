@@ -325,85 +325,46 @@ async function changeUserRole(role) {
   }
 }
 
-// ==================== ИНТЕРАКТИВНЫЕ ВКЛАДКИ НАВИГАЦИИ (CENTERED ACCORDION DOCK) ====================
+/**
+ * Интерактивный Accordion Dock для верхней панели навигации.
+ * При наведении на иконку вкладка симметрично расширяется в обе стороны
+ * относительно центра иконки, удерживая курсор ровно по центру названия,
+ * а соседние вкладки плавно разъезжаются влево и вправо.
+ */
 function initInteractiveNavTabs() {
   const nav = document.getElementById("mainNavTabs");
-  if (!nav) return;
+  if (!nav || nav.dataset.dockInitialized) return;
+  nav.dataset.dockInitialized = "true";
 
-  const tabs = nav.querySelectorAll(".nav-tab");
-  let activeHoverTab = null;
   let leaveTimeout = null;
 
-  // Вычисление смещения дельты для центрирования раскрытой вкладки на месте иконки
-  function getTabDelta(tab) {
-    if (tab._cachedDelta !== undefined) return tab._cachedDelta;
-    const label = tab.querySelector(".nav-tab-label");
-    const text = label ? label.textContent.trim() : "";
-
-    let textWidth = 60;
-    try {
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.font = "500 14px Inter, sans-serif";
-        textWidth = ctx.measureText(text).width;
-      }
-    } catch (_) {
-      textWidth = text.length * 8;
-    }
-
-    // В компактном режиме: ширина = 40px (10px pad + 20px icon + 10px pad)
-    // В раскрытом режиме: ширина = 40px + 8px (отступ) + textWidth
-    // Дельта (на сколько правый и левый края выступают относительно центра):
-    // delta = (expandedWidth - 40) / 2 = (8 + textWidth) / 2
-    const delta = Math.round((8 + textWidth) / 2);
-    tab._cachedDelta = delta;
-    return delta;
-  }
-
-  function applyHoverState(tab) {
+  nav.addEventListener("mouseover", (e) => {
     if (leaveTimeout) {
       clearTimeout(leaveTimeout);
       leaveTimeout = null;
     }
 
-    if (activeHoverTab === tab) return;
-    activeHoverTab = tab;
+    const tab = e.target.closest(".nav-tab");
+    if (!tab || !nav.contains(tab)) return;
 
-    tabs.forEach(t => {
-      if (t === tab) {
-        t.classList.add("expanded");
-      } else {
-        t.classList.remove("expanded");
-      }
-    });
+    const label = tab.querySelector(".nav-tab-label");
+    if (!label) return;
 
-    if (tab) {
-      const delta = getTabDelta(tab);
-      nav.style.transform = `translateX(-${delta}px)`;
-    } else {
-      nav.style.transform = "translateX(0px)";
-    }
-  }
+    // Вычисляем естественную ширину текста названия вкладки
+    const textWidth = label.scrollWidth;
+    // Разница между шириной развернутой и свернутой вкладки (текст + отступ 8px)
+    const deltaW = textWidth + 8;
 
-  tabs.forEach(tab => {
-    tab.addEventListener("mouseenter", () => {
-      applyHoverState(tab);
-    });
+    // Сдвиг панели влево на половину deltaW удерживает центр развернутой
+    // вкладки в точности на месте исходного центра иконки
+    const shift = Math.round(deltaW / 2);
+    nav.style.setProperty("--nav-shift", `-${shift}px`);
   });
 
   nav.addEventListener("mouseleave", () => {
-    // Сбрасываем в исходное положение ТОЛЬКО когда курсор полностью покинул панель навигации
     leaveTimeout = setTimeout(() => {
-      applyHoverState(null);
-    }, 120);
-  });
-
-  nav.addEventListener("mouseenter", () => {
-    if (leaveTimeout) {
-      clearTimeout(leaveTimeout);
-      leaveTimeout = null;
-    }
+      nav.style.setProperty("--nav-shift", "0px");
+    }, 60);
   });
 }
 
