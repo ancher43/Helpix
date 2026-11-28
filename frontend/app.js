@@ -2954,7 +2954,7 @@ function openAddUserModal() {
   const pwdInput = document.getElementById("userFormPassword");
   pwdInput.value = "";
   pwdInput.required = true;
-  document.getElementById("userFormPasswordLabel").textContent = "Пароль *";
+  document.getElementById("userFormPasswordLabel").innerHTML = 'Пароль <span class="text-rose-500 font-bold">*</span>';
   document.getElementById("userFormPasswordHint").classList.add("hidden");
 
   document.getElementById("userAddEditModal").classList.remove("hidden");
@@ -2971,13 +2971,21 @@ function openEditUserModal(userId) {
   document.getElementById("userFormUsername").value = user.username || "";
   document.getElementById("userFormEmail").value = user.email || "";
   document.getElementById("userFormPosition").value = user.position || "";
-  document.getElementById("userFormDepartment").value = user.department || "";
+  
+  const deptSelect = document.getElementById("userFormDepartment");
+  if (deptSelect) {
+    if (user.department && !Array.from(deptSelect.options).some(o => o.value === user.department)) {
+      deptSelect.add(new Option(user.department, user.department, true, true));
+    }
+    deptSelect.value = user.department || "";
+  }
+
   document.getElementById("userFormRole").value = user.role || "operator";
 
   const pwdInput = document.getElementById("userFormPassword");
   pwdInput.value = "";
   pwdInput.required = false;
-  document.getElementById("userFormPasswordLabel").textContent = "Новый пароль (опционально)";
+  document.getElementById("userFormPasswordLabel").innerHTML = 'Новый пароль (опционально)';
   document.getElementById("userFormPasswordHint").classList.remove("hidden");
 
   document.getElementById("userAddEditModal").classList.remove("hidden");

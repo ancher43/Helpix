@@ -1360,62 +1360,73 @@
     <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
         <h3 id="userAddEditModalTitle" class="text-base font-bold text-slate-900">Добавление нового сотрудника</h3>
-        <button onclick="closeUserAddEditModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg cursor-pointer">
+        <button type="button" onclick="closeUserAddEditModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       
-      <form id="userAddEditForm" onsubmit="handleSaveUserSubmit(event)" class="p-6 space-y-4">
-        <input type="hidden" id="editUserId" value="">
-        
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">ФИО сотрудника *</label>
-          <input type="text" id="userFormFullName" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="Иванов Денис Игоревич">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
+      <form id="userAddEditForm" onsubmit="handleSaveUserSubmit(event)">
+        <div class="p-6 space-y-4">
+          <input type="hidden" id="editUserId" value="">
+          
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Логин *</label>
-            <input type="text" id="userFormUsername" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="ivanov">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ФИО сотрудника <span class="text-rose-500 font-bold">*</span></label>
+            <input type="text" id="userFormFullName" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="Иванов Денис Игоревич">
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
-            <input type="email" id="userFormEmail" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="ivanov@telecom.corp">
-          </div>
-        </div>
 
-        <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Логин <span class="text-rose-500 font-bold">*</span></label>
+              <input type="text" id="userFormUsername" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="ivanov">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email <span class="text-rose-500 font-bold">*</span></label>
+              <input type="email" id="userFormEmail" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="ivanov@telecom.corp">
+            </div>
+          </div>
+
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Должность</label>
-            <input type="text" id="userFormPosition" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="Специалист 1-й линии">
+            <input type="text" id="userFormPosition" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="Например: Специалист 1-й линии">
           </div>
+
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Отдел</label>
-            <input type="text" id="userFormDepartment" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="Отдел ШПД">
+            <select id="userFormDepartment" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white font-medium">
+              <option value="">Не указан</option>
+              <option value="Отдел технической поддержки ШПД">Отдел технической поддержки ШПД</option>
+              <option value="Служба экспертной поддержки">Служба экспертной поддержки</option>
+              <option value="ИТ-департамент и инфраструктура">ИТ-департамент и инфраструктура</option>
+              <option value="Сектор цифрового телевидения">Сектор цифрового телевидения</option>
+              <option value="Группа мониторинга сети">Группа мониторинга сети</option>
+              <option value="Отдел корпоративных клиентов (B2B)">Отдел корпоративных клиентов (B2B)</option>
+              <option value="Отдел мобильной связи и телематики">Отдел мобильной связи и телематики</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Роль в системе <span class="text-rose-500 font-bold">*</span></label>
+            <select id="userFormRole" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white font-medium">
+              <option value="operator">Оператор (поиск и решение проблем)</option>
+              <option value="moderator">Модератор (база знаний, кластеры)</option>
+              <option value="admin">Администратор (полный доступ)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" id="userFormPasswordLabel">Пароль <span class="text-rose-500 font-bold">*</span></label>
+            <input type="password" id="userFormPassword" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="Не менее 4 символов">
+            <p class="text-[11px] text-slate-400 mt-1 hidden" id="userFormPasswordHint">Оставьте пустым, если не хотите менять пароль</p>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Роль в системе *</label>
-          <select id="userFormRole" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white font-medium">
-            <option value="operator">Оператор (поиск и решение проблем)</option>
-            <option value="moderator">Модератор (база знаний, кластеры)</option>
-            <option value="admin">Администратор (полный доступ)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1" id="userFormPasswordLabel">Пароль *</label>
-          <input type="password" id="userFormPassword" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-1 focus:ring-indigo-500 focus:bg-white" placeholder="Не менее 4 символов">
-          <p class="text-[11px] text-slate-400 mt-1 hidden" id="userFormPasswordHint">Оставьте пустым, если не хотите менять пароль</p>
-        </div>
-
-        <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeUserAddEditModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer">
-            Отмена
-          </button>
-          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer">
+        <!-- Нижняя часть окна с кнопками, оформленная как верхняя (bg-slate-50 border-t border-slate-100 p-5) -->
+        <div class="p-5 border-t border-slate-100 flex items-center justify-between bg-slate-50">
+          <button type="submit" class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-semibold transition cursor-pointer">
             Сохранить
+          </button>
+          <button type="button" onclick="closeUserAddEditModal()" class="ml-auto px-4 py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-300 font-semibold rounded-xl text-xs transition cursor-pointer">
+            Отмена
           </button>
         </div>
       </form>
@@ -1428,6 +1439,6 @@
   </footer>
 
   <!-- Основной JS скрипт приложения -->
-  <script src="/app.js?v=20261129_0005"></script>
+  <script src="/app.js?v=20261129_0015"></script>
 </body>
 </html>
