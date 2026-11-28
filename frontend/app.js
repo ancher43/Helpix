@@ -2541,13 +2541,9 @@ async function openUserProfileModal() {
 
   // Personal info fields
   const uEl = document.getElementById("profInfoUsername");
-  const emEl = document.getElementById("profInfoEmail");
-  const phEl = document.getElementById("profInfoPhone");
   const crEl = document.getElementById("profInfoCreatedAt");
 
   if (uEl) uEl.textContent = currentUser.username;
-  if (emEl) emEl.textContent = currentUser.email;
-  if (phEl) phEl.textContent = currentUser.phone || "—";
   if (crEl) crEl.textContent = currentUser.created_at ? new Date(currentUser.created_at).toLocaleDateString("ru-RU") : "—";
 
   // Pre-fill edit inputs
