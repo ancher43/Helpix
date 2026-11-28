@@ -325,9 +325,60 @@ async function changeUserRole(role) {
   }
 }
 
+// ==================== ИНТЕРАКТИВНЫЕ ВКЛАДКИ НАВИГАЦИИ (ACCORDION DOCK) ====================
+function initNavTabsInteraction() {
+  const nav = document.getElementById("mainNavTabs");
+  if (!nav) return;
+
+  const tabs = nav.querySelectorAll(".nav-tab");
+  let collapseTimeout = null;
+
+  function expandTab(tabEl) {
+    if (collapseTimeout) {
+      clearTimeout(collapseTimeout);
+      collapseTimeout = null;
+    }
+    tabs.forEach(t => {
+      if (t === tabEl) {
+        t.classList.add("expanded");
+      } else {
+        t.classList.remove("expanded");
+      }
+    });
+  }
+
+  function collapseAllTabs() {
+    tabs.forEach(t => t.classList.remove("expanded"));
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener("mouseenter", () => {
+      expandTab(tab);
+    });
+
+    tab.addEventListener("focus", () => {
+      expandTab(tab);
+    });
+  });
+
+  nav.addEventListener("mouseleave", () => {
+    collapseTimeout = setTimeout(() => {
+      collapseAllTabs();
+    }, 140);
+  });
+
+  nav.addEventListener("mouseenter", () => {
+    if (collapseTimeout) {
+      clearTimeout(collapseTimeout);
+      collapseTimeout = null;
+    }
+  });
+}
+
 // ==================== ИНИЦИАЛИЗАЦИЯ ====================
 document.addEventListener("DOMContentLoaded", async () => {
   lucide.createIcons();
+  initNavTabsInteraction();
   
   // Set browser tab title
   document.title = `Helpix - ${TAB_TITLES[currentTab] || "Поиск"}`;
