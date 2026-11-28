@@ -165,6 +165,11 @@ async function executeLogin(username, password) {
     currentPrimaryRole = data.user.role;
     currentRole = data.user.role;
 
+    if (currentUser && currentUser.work_status) {
+      localStorage.setItem(`helpix_work_status_${currentUser.id}`, currentUser.work_status);
+      localStorage.setItem(`helpix_work_status_${currentUser.username}`, currentUser.work_status);
+    }
+
     localStorage.setItem("helpix_token", currentAuthToken);
     localStorage.setItem("helpix_primary_role", currentPrimaryRole);
     localStorage.setItem("helpix_active_role", currentRole);
@@ -512,6 +517,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       const res = await apiFetch(`${API_BASE}/api/v1/auth/me`);
       if (res.ok) {
         currentUser = await res.json();
+        if (currentUser && currentUser.work_status) {
+          localStorage.setItem(`helpix_work_status_${currentUser.id}`, currentUser.work_status);
+          localStorage.setItem(`helpix_work_status_${currentUser.username}`, currentUser.work_status);
+        }
         hideLoginModal();
         renderUserHeader();
         applyRolePermissions(currentRole);
@@ -2516,7 +2525,10 @@ function getUserWorkStatus(user) {
   const u = user || currentUser;
   if (!u) return "on_duty";
   const id = u.id || u.username;
-  return localStorage.getItem(`helpix_work_status_${id}`) || "on_duty";
+  const stored = localStorage.getItem(`helpix_work_status_${id}`);
+  if (stored) return stored;
+  if (u.work_status) return u.work_status;
+  return "on_duty";
 }
 
 async function openUserProfileModal() {
@@ -2607,12 +2619,39 @@ function switchProfileTab(tab) {
   lucide.createIcons();
 }
 
-function setUserWorkStatus(status) {
+async function setUserWorkStatus(status) {
   if (!currentUser) return;
   const id = currentUser.id || currentUser.username;
   localStorage.setItem(`helpix_work_status_${id}`, status);
+  if (currentUser.id) localStorage.setItem(`helpix_work_status_${currentUser.id}`, status);
+  if (currentUser.username) localStorage.setItem(`helpix_work_status_${currentUser.username}`, status);
+
+  currentUser.work_status = status;
   updateUserWorkStatusUI();
+
+  // Обновляем текущего сотрудника в реестре пользователей allUsersList (если открыт) и перерисовываем таблицу
+  if (Array.isArray(allUsersList)) {
+    const found = allUsersList.find(u => u.id === currentUser.id || u.username === currentUser.username);
+    if (found) {
+      found.work_status = status;
+    }
+    if (typeof filterUsersTable === "function") {
+      filterUsersTable();
+    }
+  }
+
   showToast(status === "on_duty" ? "Вы перешли в статус: На смене" : "Вы перешли в статус: Перерыв", "info");
+
+  // Синхронизируем статус с базой данных
+  try {
+    await apiFetch(`${API_BASE}/api/v1/auth/me`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ work_status: status })
+    });
+  } catch (err) {
+    console.warn("Не удалось сохранить рабочий статус на сервере:", err);
+  }
 }
 
 function updateUserWorkStatusUI() {
@@ -2832,6 +2871,12 @@ async function loadUsersTable() {
     const res = await apiFetch(`${API_BASE}/api/v1/users?limit=200`);
     if (!res.ok) throw new Error("Не удалось загрузить реестр сотрудников");
     allUsersList = await res.json();
+    allUsersList.forEach(u => {
+      if (u.work_status) {
+        localStorage.setItem(`helpix_work_status_${u.id}`, u.work_status);
+        localStorage.setItem(`helpix_work_status_${u.username}`, u.work_status);
+      }
+    });
 
     // Update KPI badges
     const total = allUsersList.length;
@@ -2860,12 +2905,17 @@ function filterUsersTable() {
   const roleFilter = document.getElementById("usersRoleFilter")?.value || "all";
 
   let filtered = allUsersList.filter(u => {
+    const userWorkStatus = !u.is_active
+      ? "заблокирован"
+      : ((localStorage.getItem(`helpix_work_status_${u.id}`) || localStorage.getItem(`helpix_work_status_${u.username}`) || u.work_status || "on_duty") === "break" ? "перерыв" : "на смене");
+
     const matchesQ = !q ||
       (u.full_name && u.full_name.toLowerCase().includes(q)) ||
       (u.username && u.username.toLowerCase().includes(q)) ||
       (u.email && u.email.toLowerCase().includes(q)) ||
       (u.position && u.position.toLowerCase().includes(q)) ||
-      (u.department && u.department.toLowerCase().includes(q));
+      (u.department && u.department.toLowerCase().includes(q)) ||
+      userWorkStatus.includes(q);
 
     let matchesRole = true;
     if (roleFilter !== "all") {
@@ -2900,15 +2950,26 @@ function renderUsersTable(users) {
       roleBadge = `<span class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded font-semibold text-[11px]">Оператор</span>`;
     }
 
-    const statusBadge = u.is_active
-      ? `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-           <span>Активен</span>
-         </span>`
-      : `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+    let statusBadge = "";
+    if (!u.is_active) {
+      statusBadge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
            <span>Заблокирован</span>
          </span>`;
+    } else {
+      const currentWorkStatus = (localStorage.getItem(`helpix_work_status_${u.id}`) || localStorage.getItem(`helpix_work_status_${u.username}`) || u.work_status || "on_duty");
+      if (currentWorkStatus === "break") {
+        statusBadge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+             <span>Перерыв</span>
+           </span>`;
+      } else {
+        statusBadge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+             <span>На смене</span>
+           </span>`;
+      }
+    }
 
     html += `
       <tr class="hover:bg-slate-50/80 transition">

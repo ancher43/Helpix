@@ -66,6 +66,7 @@ async def create_user(
         department=user_in.department,
         phone=user_in.phone,
         role=user_in.role,
+        work_status=user_in.work_status or "on_duty",
         hashed_password=get_password_hash(user_in.password),
         is_active=True
     )
@@ -121,6 +122,8 @@ async def update_user(
         if user.id == current_user.id and user_in.is_active is False:
             raise HTTPException(status_code=400, detail="Нельзя заблокировать собственную учетную запись администратора")
         user.is_active = user_in.is_active
+    if user_in.work_status is not None:
+        user.work_status = user_in.work_status
     if user_in.password:
         user.hashed_password = get_password_hash(user_in.password)
         

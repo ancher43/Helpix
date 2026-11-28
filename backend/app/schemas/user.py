@@ -21,6 +21,7 @@ class UserBase(BaseModel):
     department: Optional[str] = None
     phone: Optional[str] = None
     role: UserRole = UserRole.OPERATOR
+    work_status: Optional[str] = "on_duty"
 
 class UserCreate(UserBase):
     password: str
@@ -33,6 +34,7 @@ class UserUpdate(BaseModel):
     phone: Optional[str] = None
     role: Optional[UserRole] = None
     is_active: Optional[bool] = None
+    work_status: Optional[str] = None
     password: Optional[str] = None
 
 class ProfileUpdate(BaseModel):
@@ -41,6 +43,7 @@ class ProfileUpdate(BaseModel):
     phone: Optional[str] = None
     position: Optional[str] = None
     department: Optional[str] = None
+    work_status: Optional[str] = None
 
 class PasswordChangeRequest(BaseModel):
     current_password: str
@@ -67,6 +70,7 @@ class UserResponse(UserBase):
             department=user.department,
             phone=user.phone,
             role=user.role,
+            work_status=getattr(user, "work_status", "on_duty") or "on_duty",
             is_active=user.is_active,
             created_at=user.created_at,
             short_name=sn

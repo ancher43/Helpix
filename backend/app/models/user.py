@@ -19,6 +19,7 @@ class User(Base):
     position = Column(String(255), nullable=True)
     department = Column(String(255), nullable=True)
     phone = Column(String(50), nullable=True)
+    work_status = Column(String(50), default="on_duty", nullable=False)
     hashed_password = Column(String(255), nullable=False)
     role = Column(Enum(UserRole), default=UserRole.OPERATOR, nullable=False)
     is_active = Column(Boolean, default=True)

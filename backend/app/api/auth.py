@@ -92,6 +92,8 @@ async def update_me(
         current_user.position = profile_in.position
     if profile_in.department is not None:
         current_user.department = profile_in.department
+    if profile_in.work_status is not None:
+        current_user.work_status = profile_in.work_status
 
     await db.commit()
     await db.refresh(current_user)
