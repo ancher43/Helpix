@@ -2625,11 +2625,11 @@ function updateUserWorkStatusUI() {
 
   if (btnDuty && btnBreak) {
     if (userCurrentWorkStatus === "on_duty") {
-      btnDuty.className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 transition cursor-pointer";
-      btnBreak.className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition cursor-pointer";
+      btnDuty.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 shadow-xs flex items-center space-x-1.5 transition cursor-pointer";
+      btnBreak.className = "px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white border border-transparent flex items-center space-x-1.5 transition cursor-pointer";
     } else {
-      btnDuty.className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition cursor-pointer";
-      btnBreak.className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300 transition cursor-pointer";
+      btnDuty.className = "px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white border border-transparent flex items-center space-x-1.5 transition cursor-pointer";
+      btnBreak.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/25 text-amber-300 border border-amber-400/40 shadow-xs flex items-center space-x-1.5 transition cursor-pointer";
     }
   }
 }
