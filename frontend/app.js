@@ -327,10 +327,12 @@ async function changeUserRole(role) {
 
 /**
  * Интерактивный Accordion Dock для верхней панели навигации.
- * При наведении на иконку вкладка симметрично расширяется в обе стороны,
- * плавно раздвигая соседние вкладки влево и вправо.
- * Управляет удержанием открытой вкладки при перемещении курсора между иконками,
- * исключая ложные схлопывания и соскоки на соседние разделы.
+ * - При наведении извне вкладка раскрывается симметрично вокруг своего центра.
+ * - При прямом переходе между вкладками позиция центра новой вкладки фиксируется
+ *   в той точке, где курсор коснулся её (с учётом уже раздвинутого положения),
+ *   исключая срывы и скачки разметки.
+ * - При уходе курсора с панели навигации (вверх/вниз) все иконки плавно возвращаются
+ *   в исходное компактное состояние.
  */
 function initInteractiveNavTabs() {
   const nav = document.getElementById("mainNavTabs");
@@ -340,11 +342,64 @@ function initInteractiveNavTabs() {
   let activeHoverTab = null;
   let leaveTimeout = null;
 
+  // Измерение исходных центров вкладок в состоянии покоя (без сдвигов и расширений)
+  function updateRestCenters() {
+    if (activeHoverTab) return;
+    const tabs = nav.querySelectorAll(".nav-tab");
+    tabs.forEach(tab => {
+      if (tab.style.display === "none" || tab.classList.contains("hidden")) {
+        tab._restCenter = null;
+        return;
+      }
+      const rect = tab.getBoundingClientRect();
+      tab._restCenter = rect.left + rect.width / 2;
+    });
+  }
+
+  window.updateNavRestCenters = updateRestCenters;
+  window.addEventListener("resize", () => {
+    if (!activeHoverTab) updateRestCenters();
+  });
+
+  // Первоначальный замер центров
+  setTimeout(updateRestCenters, 50);
+
   function setHoverTab(tab) {
     if (activeHoverTab === tab) return;
-    if (activeHoverTab) activeHoverTab.classList.remove("expanded");
+
+    if (!tab) {
+      // Курсор полностью покинул панель навигации (ушёл вверх/вниз)
+      if (activeHoverTab) activeHoverTab.classList.remove("expanded");
+      activeHoverTab = null;
+      nav.style.transform = "translateX(0px)";
+      setTimeout(updateRestCenters, 380);
+      return;
+    }
+
+    // Если это первое наведение со стороны (док был в состоянии покоя)
+    if (!activeHoverTab) {
+      updateRestCenters();
+      activeHoverTab = tab;
+      tab.classList.add("expanded");
+      nav.style.transform = "translateX(0px)";
+      return;
+    }
+
+    // Если курсор переходит с одной уже открытой вкладки на соседнюю:
+    // 1. Фиксируем точку, где курсор коснулся новой иконки прямо сейчас (в её сдвинутом виде)
+    const currentRect = tab.getBoundingClientRect();
+    const currentCenter = currentRect.left + currentRect.width / 2;
+
+    // 2. Переключаем класс expanded
+    activeHoverTab.classList.remove("expanded");
     activeHoverTab = tab;
-    if (activeHoverTab) activeHoverTab.classList.add("expanded");
+    tab.classList.add("expanded");
+
+    // 3. Вычисляем точную компенсацию, чтобы центр раскрывающейся вкладки
+    // остался строго в точке currentCenter, где находился курсор в момент наведения
+    const restCenter = tab._restCenter || currentCenter;
+    const shift = Math.round(currentCenter - restCenter);
+    nav.style.transform = `translateX(${shift}px)`;
   }
 
   nav.addEventListener("mouseover", (e) => {
@@ -362,7 +417,7 @@ function initInteractiveNavTabs() {
   nav.addEventListener("mouseleave", () => {
     leaveTimeout = setTimeout(() => {
       setHoverTab(null);
-    }, 100);
+    }, 120);
   });
 }
 
@@ -528,6 +583,10 @@ function applyRolePermissions(role) {
     if (tabLogs) tabLogs.style.display = "";
     if (tabUsers) tabUsers.style.display = "";
     if (createBtn) createBtn.style.display = "";
+  }
+
+  if (window.updateNavRestCenters) {
+    setTimeout(window.updateNavRestCenters, 50);
   }
 
   // Update permissions for article view modal buttons if modal is open
