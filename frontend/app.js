@@ -331,6 +331,8 @@ async function changeUserRole(role) {
  * - При прямом переходе между вкладками позиция центра новой вкладки фиксируется
  *   в той точке, где курсор коснулся её (с учётом уже раздвинутого положения),
  *   исключая срывы и скачки разметки.
+ * - Добавлены строгие физические границы: вкладки ни при каких условиях не заходят
+ *   на блок логотипа Helpix (слева) и блок с ФИО профиля пользователя (справа).
  * - При уходе курсора с панели навигации (вверх/вниз) все иконки плавно возвращаются
  *   в исходное компактное состояние.
  */
@@ -342,9 +344,14 @@ function initInteractiveNavTabs() {
   let activeHoverTab = null;
   let leaveTimeout = null;
 
-  // Измерение исходных центров вкладок в состоянии покоя (без сдвигов и расширений)
+  // Измерение исходных центров и границ вкладок в состоянии покоя
   function updateRestCenters() {
     if (activeHoverTab) return;
+    const navRect = nav.getBoundingClientRect();
+    nav._restLeft = navRect.left;
+    nav._restRight = navRect.right;
+    nav._restWidth = navRect.width;
+
     const tabs = nav.querySelectorAll(".nav-tab");
     tabs.forEach(tab => {
       if (tab.style.display === "none" || tab.classList.contains("hidden")) {
@@ -354,6 +361,25 @@ function initInteractiveNavTabs() {
       const rect = tab.getBoundingClientRect();
       tab._restCenter = rect.left + rect.width / 2;
     });
+  }
+
+  // Расчёт физических границ слева (логотип Helpix) и справа (ФИО пользователя)
+  function getNavBoundaries() {
+    const logoEl = document.getElementById("headerLogoBrand") || nav.previousElementSibling;
+    let minLeft = 16;
+    if (logoEl) {
+      minLeft = Math.round(logoEl.getBoundingClientRect().right + 12);
+    }
+
+    const userBtn = document.getElementById("userProfileHeaderBtn");
+    const userSection = document.getElementById("userHeaderSection");
+    const userEl = (userBtn && userBtn.offsetParent !== null) ? userBtn : userSection;
+    let maxRight = window.innerWidth - 16;
+    if (userEl) {
+      maxRight = Math.round(userEl.getBoundingClientRect().left - 12);
+    }
+
+    return { minLeft, maxRight };
   }
 
   window.updateNavRestCenters = updateRestCenters;
@@ -376,12 +402,38 @@ function initInteractiveNavTabs() {
       return;
     }
 
+    // Определяем физические границы экрана
+    const { minLeft, maxRight } = getNavBoundaries();
+
+    // Ожидаемое расширение вкладки (текст + отступ)
+    const label = tab.querySelector(".nav-tab-label");
+    const textWidth = label ? label.scrollWidth : 0;
+    const targetDeltaW = textWidth + 8;
+
+    const restLeft = (nav._restLeft !== undefined) ? nav._restLeft : nav.getBoundingClientRect().left;
+    const restRight = (nav._restRight !== undefined) ? nav._restRight : nav.getBoundingClientRect().right;
+
+    // Естественные границы навбара при раскрытии без искусственного сдвига
+    const naturalNavLeft = restLeft - (targetDeltaW / 2);
+    const naturalNavRight = restRight + (targetDeltaW / 2);
+
+    const minAllowedShift = Math.round(minLeft - naturalNavLeft);
+    const maxAllowedShift = Math.round(maxRight - naturalNavRight);
+
+    function clampShift(desiredShift) {
+      if (minAllowedShift > maxAllowedShift) {
+        return Math.round((minLeft + maxRight - naturalNavLeft - naturalNavRight) / 2);
+      }
+      return Math.max(minAllowedShift, Math.min(maxAllowedShift, desiredShift));
+    }
+
     // Если это первое наведение со стороны (док был в состоянии покоя)
     if (!activeHoverTab) {
       updateRestCenters();
       activeHoverTab = tab;
       tab.classList.add("expanded");
-      nav.style.transform = "translateX(0px)";
+      const safeShift = clampShift(0);
+      nav.style.transform = `translateX(${safeShift}px)`;
       return;
     }
 
@@ -395,11 +447,11 @@ function initInteractiveNavTabs() {
     activeHoverTab = tab;
     tab.classList.add("expanded");
 
-    // 3. Вычисляем точную компенсацию, чтобы центр раскрывающейся вкладки
-    // остался строго в точке currentCenter, где находился курсор в момент наведения
+    // 3. Вычисляем точную компенсацию со строгим контролем границ
     const restCenter = tab._restCenter || currentCenter;
-    const shift = Math.round(currentCenter - restCenter);
-    nav.style.transform = `translateX(${shift}px)`;
+    const rawShift = Math.round(currentCenter - restCenter);
+    const safeShift = clampShift(rawShift);
+    nav.style.transform = `translateX(${safeShift}px)`;
   }
 
   nav.addEventListener("mouseover", (e) => {
