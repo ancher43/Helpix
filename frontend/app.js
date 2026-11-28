@@ -2548,10 +2548,8 @@ async function openUserProfileModal() {
 
   // Pre-fill edit inputs
   const editFn = document.getElementById("profEditFullName");
-  const editPh = document.getElementById("profEditPhone");
   const editEm = document.getElementById("profEditEmail");
   if (editFn) editFn.value = currentUser.full_name || "";
-  if (editPh) editPh.value = currentUser.phone || "";
   if (editEm) editEm.value = currentUser.email || "";
 
   // Set active tab to info
@@ -2626,14 +2624,13 @@ function updateUserWorkStatusUI() {
 async function handleUpdateProfileSubmit(event) {
   event.preventDefault();
   const fullName = document.getElementById("profEditFullName").value.trim();
-  const phone = document.getElementById("profEditPhone").value.trim();
   const email = document.getElementById("profEditEmail").value.trim();
 
   try {
     const res = await apiFetch(`${API_BASE}/api/v1/auth/me`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ full_name: fullName, phone: phone, email: email })
+      body: JSON.stringify({ full_name: fullName, email: email })
     });
     if (!res.ok) {
       const err = await res.json();
@@ -2858,7 +2855,6 @@ function renderUsersTable(users) {
         </td>
         <td class="px-4 py-3">
           <div class="text-slate-700 font-medium">${escapeHtml(u.email)}</div>
-          <div class="text-[11px] text-slate-400">Тел: ${escapeHtml(u.phone || "—")}</div>
         </td>
         <td class="px-4 py-3 text-center">
           ${statusBadge}
@@ -2889,7 +2885,6 @@ function openAddUserModal() {
   document.getElementById("userFormEmail").value = "";
   document.getElementById("userFormPosition").value = "";
   document.getElementById("userFormDepartment").value = "";
-  document.getElementById("userFormPhone").value = "";
   document.getElementById("userFormRole").value = "operator";
   
   const pwdInput = document.getElementById("userFormPassword");
@@ -2913,7 +2908,6 @@ function openEditUserModal(userId) {
   document.getElementById("userFormEmail").value = user.email || "";
   document.getElementById("userFormPosition").value = user.position || "";
   document.getElementById("userFormDepartment").value = user.department || "";
-  document.getElementById("userFormPhone").value = user.phone || "";
   document.getElementById("userFormRole").value = user.role || "operator";
 
   const pwdInput = document.getElementById("userFormPassword");
@@ -2938,7 +2932,6 @@ async function handleSaveUserSubmit(event) {
   const email = document.getElementById("userFormEmail").value.trim();
   const position = document.getElementById("userFormPosition").value.trim();
   const department = document.getElementById("userFormDepartment").value.trim();
-  const phone = document.getElementById("userFormPhone").value.trim();
   const role = document.getElementById("userFormRole").value;
   const password = document.getElementById("userFormPassword").value;
 
@@ -2947,7 +2940,6 @@ async function handleSaveUserSubmit(event) {
     email: email,
     position: position,
     department: department,
-    phone: phone,
     role: role
   };
   if (password) payload.password = password;

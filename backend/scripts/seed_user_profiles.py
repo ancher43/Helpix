@@ -28,21 +28,21 @@ async def seed():
             users["admin"].full_name = "Смирнов Алексей Викторович"
             users["admin"].position = "Главный системный администратор"
             users["admin"].department = "ИТ-департамент и инфраструктура"
-            users["admin"].phone = "101"
+            users["admin"].phone = None
             users["admin"].email = "admin@telecom.corp"
             
         if "moderator" in users:
             users["moderator"].full_name = "Ковалева Елена Сергеевна"
             users["moderator"].position = "Ведущий инженер / Тимлид базы знаний"
             users["moderator"].department = "Служба экспертной поддержки"
-            users["moderator"].phone = "204"
+            users["moderator"].phone = None
             users["moderator"].email = "moderator@telecom.corp"
             
         if "operator" in users:
             users["operator"].full_name = "Иванов Денис Игоревич"
             users["operator"].position = "Специалист 1-й линии техподдержки"
             users["operator"].department = "Отдел технической поддержки ШПД"
-            users["operator"].phone = "312"
+            users["operator"].phone = None
             users["operator"].email = "operator@telecom.corp"
             
         # 2. Add extra realistic operators & engineers if not present
@@ -53,7 +53,6 @@ async def seed():
                 "full_name": "Морозов Артем Павлович",
                 "position": "Специалист 1-й линии техподдержки",
                 "department": "Отдел технической поддержки ШПД",
-                "phone": "314",
                 "role": UserRole.OPERATOR,
                 "password": "operator123"
             },
@@ -63,7 +62,6 @@ async def seed():
                 "full_name": "Волкова Анастасия Дмитриевна",
                 "position": "Специалист 2-й линии (IPTV и ТВ-сервисы)",
                 "department": "Сектор цифрового телевидения",
-                "phone": "218",
                 "role": UserRole.OPERATOR,
                 "password": "operator123"
             },
@@ -73,7 +71,6 @@ async def seed():
                 "full_name": "Федоров Михаил Александрович",
                 "position": "Инженер сетевой инфраструктуры (NOC)",
                 "department": "Группа мониторинга сети",
-                "phone": "109",
                 "role": UserRole.MODERATOR,
                 "password": "moderator123"
             }
@@ -87,7 +84,7 @@ async def seed():
                     full_name=u_data["full_name"],
                     position=u_data["position"],
                     department=u_data["department"],
-                    phone=u_data["phone"],
+                    phone=None,
                     role=u_data["role"],
                     hashed_password=get_password_hash(u_data["password"])
                 )

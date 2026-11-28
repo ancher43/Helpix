@@ -32,7 +32,6 @@ async def lifespan(app: FastAPI):
                 full_name="Смирнов Алексей Викторович",
                 position="Главный системный администратор",
                 department="ИТ-департамент и инфраструктура",
-                phone="101",
                 hashed_password=get_password_hash("admin123"),
                 role=UserRole.ADMIN
             )
@@ -42,7 +41,6 @@ async def lifespan(app: FastAPI):
                 full_name="Ковалева Елена Сергеевна",
                 position="Ведущий инженер / Тимлид базы знаний",
                 department="Служба экспертной поддержки",
-                phone="204",
                 hashed_password=get_password_hash("moderator123"),
                 role=UserRole.MODERATOR
             )
@@ -52,7 +50,6 @@ async def lifespan(app: FastAPI):
                 full_name="Иванов Денис Игоревич",
                 position="Специалист 1-й линии техподдержки",
                 department="Отдел технической поддержки ШПД",
-                phone="312",
                 hashed_password=get_password_hash("operator123"),
                 role=UserRole.OPERATOR
             )
