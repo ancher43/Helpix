@@ -325,52 +325,84 @@ async function changeUserRole(role) {
   }
 }
 
-// ==================== ИНТЕРАКТИВНЫЕ ВКЛАДКИ НАВИГАЦИИ (ACCORDION DOCK) ====================
-function initNavTabsInteraction() {
+// ==================== ИНТЕРАКТИВНЫЕ ВКЛАДКИ НАВИГАЦИИ (CENTERED ACCORDION DOCK) ====================
+function initInteractiveNavTabs() {
   const nav = document.getElementById("mainNavTabs");
   if (!nav) return;
 
   const tabs = nav.querySelectorAll(".nav-tab");
-  let collapseTimeout = null;
+  let activeHoverTab = null;
+  let leaveTimeout = null;
 
-  function expandTab(tabEl) {
-    if (collapseTimeout) {
-      clearTimeout(collapseTimeout);
-      collapseTimeout = null;
+  // Вычисление смещения дельты для центрирования раскрытой вкладки на месте иконки
+  function getTabDelta(tab) {
+    if (tab._cachedDelta !== undefined) return tab._cachedDelta;
+    const label = tab.querySelector(".nav-tab-label");
+    const text = label ? label.textContent.trim() : "";
+
+    let textWidth = 60;
+    try {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.font = "500 14px Inter, sans-serif";
+        textWidth = ctx.measureText(text).width;
+      }
+    } catch (_) {
+      textWidth = text.length * 8;
     }
+
+    // В компактном режиме: ширина = 40px (10px pad + 20px icon + 10px pad)
+    // В раскрытом режиме: ширина = 40px + 8px (отступ) + textWidth
+    // Дельта (на сколько правый и левый края выступают относительно центра):
+    // delta = (expandedWidth - 40) / 2 = (8 + textWidth) / 2
+    const delta = Math.round((8 + textWidth) / 2);
+    tab._cachedDelta = delta;
+    return delta;
+  }
+
+  function applyHoverState(tab) {
+    if (leaveTimeout) {
+      clearTimeout(leaveTimeout);
+      leaveTimeout = null;
+    }
+
+    if (activeHoverTab === tab) return;
+    activeHoverTab = tab;
+
     tabs.forEach(t => {
-      if (t === tabEl) {
+      if (t === tab) {
         t.classList.add("expanded");
       } else {
         t.classList.remove("expanded");
       }
     });
-  }
 
-  function collapseAllTabs() {
-    tabs.forEach(t => t.classList.remove("expanded"));
+    if (tab) {
+      const delta = getTabDelta(tab);
+      nav.style.transform = `translateX(-${delta}px)`;
+    } else {
+      nav.style.transform = "translateX(0px)";
+    }
   }
 
   tabs.forEach(tab => {
     tab.addEventListener("mouseenter", () => {
-      expandTab(tab);
-    });
-
-    tab.addEventListener("focus", () => {
-      expandTab(tab);
+      applyHoverState(tab);
     });
   });
 
   nav.addEventListener("mouseleave", () => {
-    collapseTimeout = setTimeout(() => {
-      collapseAllTabs();
-    }, 140);
+    // Сбрасываем в исходное положение ТОЛЬКО когда курсор полностью покинул панель навигации
+    leaveTimeout = setTimeout(() => {
+      applyHoverState(null);
+    }, 120);
   });
 
   nav.addEventListener("mouseenter", () => {
-    if (collapseTimeout) {
-      clearTimeout(collapseTimeout);
-      collapseTimeout = null;
+    if (leaveTimeout) {
+      clearTimeout(leaveTimeout);
+      leaveTimeout = null;
     }
   });
 }
@@ -378,7 +410,7 @@ function initNavTabsInteraction() {
 // ==================== ИНИЦИАЛИЗАЦИЯ ====================
 document.addEventListener("DOMContentLoaded", async () => {
   lucide.createIcons();
-  initNavTabsInteraction();
+  initInteractiveNavTabs();
   
   // Set browser tab title
   document.title = `Helpix - ${TAB_TITLES[currentTab] || "Поиск"}`;
