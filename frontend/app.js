@@ -279,6 +279,7 @@ function renderUserHeader() {
     }
   }
 
+  updateUserWorkStatusUI();
   lucide.createIcons();
 }
 
@@ -2511,7 +2512,12 @@ function escapeHtml(str) {
 }
 
 // ==================== ЛИЧНЫЙ ПРОФИЛЬ СОТРУДНИКА ====================
-let userCurrentWorkStatus = localStorage.getItem("helpix_work_status") || "on_duty";
+function getUserWorkStatus(user) {
+  const u = user || currentUser;
+  if (!u) return "on_duty";
+  const id = u.id || u.username;
+  return localStorage.getItem(`helpix_work_status_${id}`) || "on_duty";
+}
 
 async function openUserProfileModal() {
   if (!currentUser) return;
@@ -2602,19 +2608,21 @@ function switchProfileTab(tab) {
 }
 
 function setUserWorkStatus(status) {
-  userCurrentWorkStatus = status;
-  localStorage.setItem("helpix_work_status", status);
+  if (!currentUser) return;
+  const id = currentUser.id || currentUser.username;
+  localStorage.setItem(`helpix_work_status_${id}`, status);
   updateUserWorkStatusUI();
   showToast(status === "on_duty" ? "Вы перешли в статус: На смене" : "Вы перешли в статус: Перерыв", "info");
 }
 
 function updateUserWorkStatusUI() {
+  const currentStatus = getUserWorkStatus();
   const dot = document.getElementById("profOnlineDot");
   const btnDuty = document.getElementById("btnStatusOnDuty");
   const btnBreak = document.getElementById("btnStatusBreak");
 
   if (dot) {
-    if (userCurrentWorkStatus === "on_duty") {
+    if (currentStatus === "on_duty") {
       dot.className = "absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-slate-900 rounded-full";
       dot.title = "Статус: На смене";
     } else {
@@ -2624,7 +2632,7 @@ function updateUserWorkStatusUI() {
   }
 
   if (btnDuty && btnBreak) {
-    if (userCurrentWorkStatus === "on_duty") {
+    if (currentStatus === "on_duty") {
       btnDuty.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 shadow-xs flex items-center space-x-1.5 transition cursor-pointer";
       btnBreak.className = "px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white border border-transparent flex items-center space-x-1.5 transition cursor-pointer";
     } else {
