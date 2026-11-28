@@ -26,15 +26,100 @@
     ::-webkit-scrollbar-track { background: #f8fafc; border-radius: 4px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* =========================================================================
+       Интерактивные вкладки навигации (Accordion Dock)
+       По умолчанию отображаются только крупные иконки (20px), экономя место.
+       При наведении текст плавно выезжает, соседние иконки плавно раздвигаются.
+       ========================================================================= */
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 2.5rem; /* 40px */
+      padding: 0 0.625rem; /* 10px */
+      border-radius: 0.75rem; /* 12px rounded-xl */
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #64748b;
+      background-color: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      position: relative;
+      flex-shrink: 0;
+      transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                  border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                  color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                  box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-tab:hover {
+      color: #0f172a;
+      background-color: #f1f5f9;
+      border-color: #e2e8f0;
+    }
+
+    .nav-tab.active {
+      color: #4338ca;
+      background-color: #eef2ff;
+      border-color: #c7d2fe;
+      font-weight: 600;
+      box-shadow: 0 1px 2px 0 rgba(99, 102, 241, 0.08);
+    }
+
+    .nav-tab.active:hover {
+      background-color: #e0e7ff;
+      border-color: #a5b4fc;
+    }
+
+    /* Иконки вкладок: увеличенный размер 20x20px и микро-масштабирование */
+    .nav-tab i,
+    .nav-tab svg {
+      width: 1.25rem !important;
+      height: 1.25rem !important;
+      flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-tab:hover i,
+    .nav-tab:hover svg {
+      transform: scale(1.1);
+    }
+
+    /* Плавное выдвижение текстовой подписи вкладки */
+    .nav-tab-label {
+      display: inline-block;
+      max-width: 0;
+      opacity: 0;
+      margin-left: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translateX(-6px);
+      transition: max-width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                  opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                  margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-tab:hover .nav-tab-label,
+    .nav-tab:focus-visible .nav-tab-label {
+      max-width: 160px;
+      opacity: 1;
+      margin-left: 0.5rem; /* 8px */
+      transform: translateX(0);
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- НАВБАР -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-4">
       <!-- Логотип и название (кликабельный блок для перехода на страницу поиска) -->
-      <div onclick="switchTab('search')" class="flex items-center space-x-3 cursor-pointer select-none group" title="Перейти к поиску">
+      <div onclick="switchTab('search')" class="flex items-center space-x-3 cursor-pointer select-none group shrink-0" title="Перейти к поиску">
         <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-100 group-hover:bg-indigo-700 transition">
           <i data-lucide="layers" class="w-6 h-6"></i>
         </div>
@@ -43,36 +128,36 @@
         </div>
       </div>
 
-      <!-- Вкладки навигации -->
-      <nav class="flex space-x-1 sm:space-x-2">
-        <button onclick="switchTab('search')" id="tab-btn-search" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-1.5 bg-indigo-50 text-indigo-700">
-          <i data-lucide="search" class="w-4 h-4"></i>
-          <span>Поиск</span>
+      <!-- Вкладки навигации (Интерактивный Accordion Dock) -->
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="switchTab('search')" id="tab-btn-search" class="nav-tab active" title="Поиск">
+          <i data-lucide="search" class="w-5 h-5"></i>
+          <span class="nav-tab-label">Поиск</span>
         </button>
-        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center space-x-1.5">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-          <span>Аналитика</span>
+        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="nav-tab" title="Аналитика">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <span class="nav-tab-label">Аналитика</span>
         </button>
-        <button onclick="switchTab('clusters')" id="tab-btn-clusters" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center space-x-1.5">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>Кластеры</span>
+        <button onclick="switchTab('clusters')" id="tab-btn-clusters" class="nav-tab" title="Кластеры">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+          <span class="nav-tab-label">Кластеры</span>
         </button>
-        <button onclick="switchTab('articles')" id="tab-btn-articles" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center space-x-1.5">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
-          <span>Статьи</span>
+        <button onclick="switchTab('articles')" id="tab-btn-articles" class="nav-tab" title="Статьи">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+          <span class="nav-tab-label">Статьи</span>
         </button>
-        <button onclick="switchTab('logs')" id="tab-btn-logs" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center space-x-1.5">
-          <i data-lucide="list-checks" class="w-4 h-4"></i>
-          <span>История запросов</span>
+        <button onclick="switchTab('logs')" id="tab-btn-logs" class="nav-tab" title="История запросов">
+          <i data-lucide="list-checks" class="w-5 h-5"></i>
+          <span class="nav-tab-label">История запросов</span>
         </button>
-        <button onclick="switchTab('users')" id="tab-btn-users" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition hidden items-center space-x-1.5">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          <span>Сотрудники</span>
+        <button onclick="switchTab('users')" id="tab-btn-users" class="nav-tab hidden" title="Сотрудники">
+          <i data-lucide="users" class="w-5 h-5"></i>
+          <span class="nav-tab-label">Сотрудники</span>
         </button>
       </nav>
 
       <!-- Роль пользователя, профиль и выход -->
-      <div id="userHeaderSection" class="flex items-center space-x-2 sm:space-x-2.5">
+      <div id="userHeaderSection" class="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
         
         <!-- Кнопка перехода в личный профиль (кликабельная Фамилия И.О.) -->
         <button onclick="openUserProfileModal()" id="userProfileHeaderBtn" class="hidden items-center space-x-2 py-1 px-2.5 hover:bg-slate-100 border border-slate-200/90 rounded-xl transition cursor-pointer select-none group shadow-2xs" title="Открыть профиль сотрудника">
@@ -1357,6 +1442,6 @@
   </footer>
 
   <!-- Основной JS скрипт приложения -->
-  <script src="/app.js?v=20261128_2150"></script>
+  <script src="/app.js?v=20261128_2200"></script>
 </body>
 </html>

@@ -239,6 +239,7 @@ function renderUserHeader() {
     }
     if (tabUsersBtn) {
       tabUsersBtn.classList.add("hidden");
+      tabUsersBtn.classList.remove("inline-flex");
       tabUsersBtn.classList.remove("flex");
     }
     return;
@@ -264,7 +265,7 @@ function renderUserHeader() {
     }
     if (tabUsersBtn) {
       tabUsersBtn.classList.remove("hidden");
-      tabUsersBtn.classList.add("flex");
+      tabUsersBtn.classList.add("inline-flex");
     }
   } else {
     if (adminSwitcher) {
@@ -273,6 +274,7 @@ function renderUserHeader() {
     }
     if (tabUsersBtn) {
       tabUsersBtn.classList.add("hidden");
+      tabUsersBtn.classList.remove("inline-flex");
       tabUsersBtn.classList.remove("flex");
     }
   }
@@ -416,7 +418,7 @@ function switchTab(tab) {
     const btn = document.getElementById(`tab-btn-${t}`);
     if (el) el.classList.add("hidden");
     if (btn) {
-      btn.className = "nav-tab px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center space-x-1.5";
+      btn.classList.remove("active");
     }
   });
 
@@ -425,7 +427,7 @@ function switchTab(tab) {
   const activeBtn = document.getElementById(`tab-btn-${tab}`);
   if (activeEl) activeEl.classList.remove("hidden");
   if (activeBtn) {
-    activeBtn.className = "nav-tab px-3 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-1.5 bg-indigo-50 text-indigo-700";
+    activeBtn.classList.add("active");
   }
 
   // Load specific tab data
