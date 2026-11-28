@@ -34,9 +34,7 @@
        а соседние иконки плавно раздвигаются влево и вправо.
        ========================================================================= */
     #mainNavTabs {
-      transform: translateX(var(--nav-shift, 0px));
-      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-      will-change: transform;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .nav-tab {
@@ -62,7 +60,8 @@
                   box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .nav-tab:hover {
+    .nav-tab:hover,
+    .nav-tab.expanded {
       color: #0f172a;
       background-color: #f1f5f9;
       border-color: #e2e8f0;
@@ -76,7 +75,8 @@
       box-shadow: 0 1px 2px 0 rgba(99, 102, 241, 0.08);
     }
 
-    .nav-tab.active:hover {
+    .nav-tab.active:hover,
+    .nav-tab.active.expanded {
       background-color: #e0e7ff;
       border-color: #a5b4fc;
     }
@@ -91,8 +91,10 @@
     }
 
     .nav-tab:hover i,
-    .nav-tab:hover svg {
-      transform: scale(1.1);
+    .nav-tab:hover svg,
+    .nav-tab.expanded i,
+    .nav-tab.expanded svg {
+      transform: scale(1.08);
     }
 
     /* Плавное выдвижение текстовой подписи вкладки */
@@ -104,7 +106,7 @@
       overflow: hidden;
       white-space: nowrap;
       pointer-events: none;
-      transform: translateX(-6px);
+      transform: translateX(-4px);
       transition: max-width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
                   opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
                   margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1),
@@ -112,6 +114,7 @@
     }
 
     .nav-tab:hover .nav-tab-label,
+    .nav-tab.expanded .nav-tab-label,
     .nav-tab:focus-visible .nav-tab-label {
       max-width: 180px;
       opacity: 1;
@@ -1449,6 +1452,6 @@
   </footer>
 
   <!-- Основной JS скрипт приложения -->
-  <script src="/app.js?v=20261128_2245"></script>
+  <script src="/app.js?v=20261128_2255"></script>
 </body>
 </html>

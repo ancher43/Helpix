@@ -327,16 +327,25 @@ async function changeUserRole(role) {
 
 /**
  * Интерактивный Accordion Dock для верхней панели навигации.
- * При наведении на иконку вкладка симметрично расширяется в обе стороны
- * относительно центра иконки, удерживая курсор ровно по центру названия,
- * а соседние вкладки плавно разъезжаются влево и вправо.
+ * При наведении на иконку вкладка симметрично расширяется в обе стороны,
+ * плавно раздвигая соседние вкладки влево и вправо.
+ * Управляет удержанием открытой вкладки при перемещении курсора между иконками,
+ * исключая ложные схлопывания и соскоки на соседние разделы.
  */
 function initInteractiveNavTabs() {
   const nav = document.getElementById("mainNavTabs");
   if (!nav || nav.dataset.dockInitialized) return;
   nav.dataset.dockInitialized = "true";
 
+  let activeHoverTab = null;
   let leaveTimeout = null;
+
+  function setHoverTab(tab) {
+    if (activeHoverTab === tab) return;
+    if (activeHoverTab) activeHoverTab.classList.remove("expanded");
+    activeHoverTab = tab;
+    if (activeHoverTab) activeHoverTab.classList.add("expanded");
+  }
 
   nav.addEventListener("mouseover", (e) => {
     if (leaveTimeout) {
@@ -345,26 +354,15 @@ function initInteractiveNavTabs() {
     }
 
     const tab = e.target.closest(".nav-tab");
-    if (!tab || !nav.contains(tab)) return;
-
-    const label = tab.querySelector(".nav-tab-label");
-    if (!label) return;
-
-    // Вычисляем естественную ширину текста названия вкладки
-    const textWidth = label.scrollWidth;
-    // Разница между шириной развернутой и свернутой вкладки (текст + отступ 8px)
-    const deltaW = textWidth + 8;
-
-    // Сдвиг панели влево на половину deltaW удерживает центр развернутой
-    // вкладки в точности на месте исходного центра иконки
-    const shift = Math.round(deltaW / 2);
-    nav.style.setProperty("--nav-shift", `-${shift}px`);
+    if (tab && nav.contains(tab)) {
+      setHoverTab(tab);
+    }
   });
 
   nav.addEventListener("mouseleave", () => {
     leaveTimeout = setTimeout(() => {
-      nav.style.setProperty("--nav-shift", "0px");
-    }, 60);
+      setHoverTab(null);
+    }, 100);
   });
 }
 
