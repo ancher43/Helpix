@@ -2552,6 +2552,12 @@ async function openUserProfileModal() {
   if (editFn) editFn.value = currentUser.full_name || "";
   if (editEm) editEm.value = currentUser.email || "";
 
+  // Reset password fields
+  const curPwdEl = document.getElementById("profCurrentPwd");
+  const newPwdEl = document.getElementById("profNewPwd");
+  if (curPwdEl) curPwdEl.value = "";
+  if (newPwdEl) newPwdEl.value = "";
+
   // Set active tab to info
   switchProfileTab("info");
   updateUserWorkStatusUI();
@@ -2585,6 +2591,13 @@ function switchProfileTab(tab) {
       }
     }
   });
+
+  const saveBtn = document.getElementById("btnUpdateProfileData");
+  if (saveBtn) {
+    if (tab === "info") saveBtn.classList.remove("hidden");
+    else saveBtn.classList.add("hidden");
+  }
+
   lucide.createIcons();
 }
 
@@ -2621,56 +2634,107 @@ function updateUserWorkStatusUI() {
   }
 }
 
-async function handleUpdateProfileSubmit(event) {
-  event.preventDefault();
-  const fullName = document.getElementById("profEditFullName").value.trim();
-  const email = document.getElementById("profEditEmail").value.trim();
+async function handleUpdateProfileAll(event) {
+  if (event) event.preventDefault();
+
+  const fullNameEl = document.getElementById("profEditFullName");
+  const emailEl = document.getElementById("profEditEmail");
+  const curPwdEl = document.getElementById("profCurrentPwd");
+  const newPwdEl = document.getElementById("profNewPwd");
+
+  const fullName = fullNameEl ? fullNameEl.value.trim() : "";
+  const email = emailEl ? emailEl.value.trim() : "";
+  const curPwd = curPwdEl ? curPwdEl.value : "";
+  const newPwd = newPwdEl ? newPwdEl.value : "";
+
+  if (!fullName) {
+    showToast("Пожалуйста, укажите ФИО", "error");
+    if (fullNameEl) fullNameEl.focus();
+    return;
+  }
+  if (!email) {
+    showToast("Пожалуйста, укажите Email", "error");
+    if (emailEl) emailEl.focus();
+    return;
+  }
+
+  // Password validation if either field is touched
+  const isChangingPassword = Boolean(curPwd || newPwd);
+  if (isChangingPassword) {
+    if (!curPwd) {
+      showToast("Для смены пароля введите текущий пароль", "error");
+      if (curPwdEl) curPwdEl.focus();
+      return;
+    }
+    if (!newPwd) {
+      showToast("Для смены пароля введите новый пароль", "error");
+      if (newPwdEl) newPwdEl.focus();
+      return;
+    }
+    if (newPwd.length < 4) {
+      showToast("Новый пароль должен содержать не менее 4 символов", "error");
+      if (newPwdEl) newPwdEl.focus();
+      return;
+    }
+  }
+
+  const btn = document.getElementById("btnUpdateProfileData");
+  const originalHtml = btn ? btn.innerHTML : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Обновление...</span>`;
+    lucide.createIcons();
+  }
 
   try {
-    const res = await apiFetch(`${API_BASE}/api/v1/auth/me`, {
+    // 1. Update personal info (name, email)
+    const resProfile = await apiFetch(`${API_BASE}/api/v1/auth/me`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ full_name: fullName, email: email })
     });
-    if (!res.ok) {
-      const err = await res.json();
+    if (!resProfile.ok) {
+      const err = await resProfile.json();
       throw new Error(err.detail || "Ошибка обновления профиля");
     }
-    currentUser = await res.json();
+    currentUser = await resProfile.json();
     renderUserHeader();
-    
+
     // Refresh modal header
     const nameEl = document.getElementById("profFullName");
-    if (nameEl) nameEl.textContent = currentUser.full_name;
-    
-    showToast("Личные данные успешно обновлены!", "success");
-  } catch (err) {
-    showToast(err.message, "error");
-  }
-}
+    if (nameEl) nameEl.textContent = currentUser.full_name || currentUser.username;
 
-async function handleChangePasswordSubmit(event) {
-  event.preventDefault();
-  const curPwd = document.getElementById("profCurrentPwd").value;
-  const newPwd = document.getElementById("profNewPwd").value;
-
-  try {
-    const res = await apiFetch(`${API_BASE}/api/v1/auth/change-password`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ current_password: curPwd, new_password: newPwd })
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || "Ошибка смены пароля");
+    // 2. Change password if requested
+    if (isChangingPassword) {
+      const resPwd = await apiFetch(`${API_BASE}/api/v1/auth/change-password`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ current_password: curPwd, new_password: newPwd })
+      });
+      if (!resPwd.ok) {
+        const err = await resPwd.json();
+        throw new Error(err.detail || "Ошибка смены пароля");
+      }
+      if (curPwdEl) curPwdEl.value = "";
+      if (newPwdEl) newPwdEl.value = "";
+      showToast("Личные данные и пароль успешно обновлены!", "success");
+    } else {
+      showToast("Личные данные успешно обновлены!", "success");
     }
-    document.getElementById("profCurrentPwd").value = "";
-    document.getElementById("profNewPwd").value = "";
-    showToast("Пароль успешно изменен!", "success");
   } catch (err) {
     showToast(err.message, "error");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+      lucide.createIcons();
+    }
   }
 }
+
+// Aliases for backward compatibility
+const handleUpdateProfileSubmit = handleUpdateProfileAll;
+const handleChangePasswordSubmit = handleUpdateProfileAll;
 
 async function loadUserActivityStats() {
   const kpiSearches = document.getElementById("profKpiTotalSearches");
